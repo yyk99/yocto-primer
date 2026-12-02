@@ -14,6 +14,7 @@ redboot/
 ├── CS-EP930x_A/                        vendor quickstart guide
 └── meta-ep930x/
     ├── conf/machine/ep930x.conf        armv4t, zImage with appended DTB
+    ├── conf/machine/ep930x-qemu.conf   same tune, QEMU versatilepb (see below)
     ├── conf/distro/ep930x.conf         our distro: poky.conf + identity + musl
     ├── conf/templates/default/         TEMPLATECONF: local.conf + bblayers.conf
     ├── recipes-kernel/linux/           linux-ep93xx_6.12.bb, ep930x.cfg, ep9301-olimex.dts
@@ -246,6 +247,57 @@ exec -r 0x800000 -s 0x800000 -c "console=ttyAM0,57600 root=/dev/mmcblk0p1 rootwa
 `reset` is a software reset; a power cycle also works. `fis load` copies only
 the length stored in the FIS entry (`-s`), so after a bigger kernel always
 give the real size to `fis create`.
+
+## Run the kernel and image in QEMU (`ep930x-qemu`)
+
+QEMU has no EP93xx board and no ARM920T CPU, so the board's zImage cannot run
+there. The machine `ep930x-qemu` builds the same userland (same `armv4t`
+tune: packages, toolchain and sstate are shared with `ep930x`; a dry run showed
+about 80% of the tasks reused) plus a kernel for QEMU's `versatilepb`
+(ARM926EJ-S runs ARMv4T code). The kernel is the same recipe with its own
+config, `files/ep930x-qemu/defconfig` (PL011 console `ttyAMA0`, PCI with
+virtio disk and network). It tests the kernel boot path, init, ssh and the
+userland, not the board's drivers, DTS, SPI/SD, RedBoot or flash.
+
+Status: the kernel config was built and booted here with a host cross compiler
+(PL011 console, PCI, virtio-pci found; it stops at "Unable to mount root fs"
+only because no disk was given). The image build and the boot with the root on
+`virtio-blk` have not been run yet.
+
+Build, from `redboot/` (an existing build dir keeps its settings; `MACHINE`
+is taken from the environment):
+
+```
+TEMPLATECONF=$PWD/meta-ep930x/conf/templates/default source poky/oe-init-build-env build
+MACHINE=ep930x-qemu bitbake ep930x-image
+```
+
+Run it (leave `-nographic`; quit with Ctrl-A then X). ssh is forwarded to host
+port 2222:
+
+```
+D=tmp/deploy/images/ep930x-qemu
+qemu-system-arm -M versatilepb -m 128 -nographic \
+  -kernel $D/zImage -dtb $D/versatile-pb.dtb \
+  -drive file=$D/ep930x-image-ep930x-qemu.rootfs.ext4,if=none,format=raw,id=disk0 \
+  -device virtio-blk-pci,drive=disk0 \
+  -netdev user,id=net0,hostfwd=tcp::2222-:22 -device virtio-net-pci,netdev=net0 \
+  -append "console=ttyAMA0,115200 root=/dev/vda rw"
+```
+
+The apps listen on the guest's loopback address only, so tunnel as with the
+board: `ssh -p 2222 -L 5900:localhost:5900 root@localhost`. If the dtb or ext4
+file name differs, list `$D`.
+
+The machine also writes a `.qemuboot.conf`, so `runqemu` does the same in one
+line (from `build/`, after `source poky/oe-init-build-env build`). Name the
+machine: a bare `runqemu` looks for the default `MACHINE=ep930x`, which has no
+`.qemuboot.conf`. It forwards host ports 2222 and 2323 to the guest's 22 and
+23 and quits with Ctrl-A then X:
+
+```
+runqemu ep930x-qemu nographic slirp
+```
 
 ## LVGL over VNC (separate tar.gz file system)
 

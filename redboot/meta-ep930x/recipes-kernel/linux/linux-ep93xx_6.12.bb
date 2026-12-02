@@ -14,7 +14,10 @@ SRC_URI[sha256sum] = "e09b6727e5c521253f0d41694900b9c38fb7604db7d35238a8197aa9f7
 
 S = "${WORKDIR}/linux-${PV}"
 
-COMPATIBLE_MACHINE = "ep930x"
+# ep930x is the board; ep930x-qemu is QEMU's versatilepb with the same userland
+# tune, built from files/ep930x-qemu/defconfig (a directory named after the
+# machine is searched before files/).
+COMPATIBLE_MACHINE = "ep930x|ep930x-qemu"
 
 # files/defconfig is a minimal savedefconfig: tinyconfig plus what this board
 # needs (EP93xx, USB root, ethernet, flash, LEDs). Not multi_v4t_defconfig

@@ -15,6 +15,10 @@ Done
   (POKY_DEFAULT_DISTRO_FEATURES, still Poky's: opengl, wayland, vulkan, ...;
   rebuilds a lot) and drop debug-tweaks.
 - LVGL apps over VNC (demo, clock, 15 puzzle) as a tar.gz, see README.
+- Machine ep930x-qemu (QEMU versatilepb, same armv4t tune, own kernel config).
+  The image boots with the root on virtio-blk, by hand or with
+  `runqemu ep930x-qemu nographic slirp` (README, "Run the kernel and image
+  in QEMU").
 
 Flash map now (RedBoot "fis list", flash 0x60000000-0x61000000)
 ---------------------------------------------------------------

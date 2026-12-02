@@ -5,3 +5,9 @@ Common targets:
 
 Shared downloads/sstate cache: see ../../site.conf.example, link it as
 conf/site.conf. Check with:  bitbake-getvar --value DL_DIR
+
+Disable AppArmor :
+	sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0
+
+Run qemu:
+	runqemu ep930x-qemu nographic slirp
