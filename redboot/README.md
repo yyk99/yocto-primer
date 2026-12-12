@@ -396,3 +396,29 @@ Gotchas:
   - **Remmina** (`remmina -c vnc://localhost:5900`): picture and mouse work;
     set Scaling to "Scaled" in the profile to follow the window size. It
     prints harmless-looking `Gtk-CRITICAL gtk_widget_get_display` warnings.
+
+## Cross-compile throwaway test programs
+
+To try a small C program on the target without adding a recipe or package to
+the image, use the cross-compiler the build already made. There is no SDK
+(`populate_sdk` needs a lot of disk); `xc-env.sh` assembles a small sysroot
+(musl, kernel headers, libgcc) from `build/tmp/sysroots-components` into
+`build/xc/` and sets `CC`. Build the image once first, then from `redboot/`:
+
+```
+. ./xc-env.sh
+$CC hello.c -o hello
+file hello
+qemu-arm ./hello
+```
+
+`qemu-arm` is user-mode emulation on the host (`QEMU_LD_PREFIX` is already
+set), which is the quickest check. `$CC -static` gives a binary with no
+library dependency. To run it on the board or in `ep930x-qemu`, copy it over
+SSH, for example `scp hello root@<target>:/tmp/` (the image has dropbear), and
+run it from `/tmp`.
+
+The sysroot is a copy: delete `build/xc/` after a `TCLIBC` or gcc change and
+source the script again. Only the C libraries in the image are available; for
+a library such as zlib, `bitbake zlib` first and add its component from
+`build/tmp/sysroots-components/armv4/` to the sysroot.
