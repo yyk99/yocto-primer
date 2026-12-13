@@ -18,10 +18,12 @@ set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_SYSTEM_PROCESSOR arm)
 set(CMAKE_C_COMPILER   "${_xc}/bin/${_triple}-gcc")
 set(CMAKE_CXX_COMPILER "${_xc}/bin/${_triple}-g++")
+set(CMAKE_ASM_COMPILER "${_xc}/bin/${_triple}-gcc")
 set(CMAKE_SYSROOT "${_xc}/sysroot")
 # gcc runs plain "as" and "ld", which are symlinks in build/xc/bin
 set(CMAKE_C_FLAGS_INIT   "-march=armv4 -marm -B${_xc}/bin")
 set(CMAKE_CXX_FLAGS_INIT "-march=armv4 -marm -B${_xc}/bin")
+set(CMAKE_ASM_FLAGS_INIT "-march=armv4 -marm -B${_xc}/bin")
 
 set(CMAKE_FIND_ROOT_PATH "${_xc}/sysroot")
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
