@@ -6,3 +6,5 @@ meta-openembedded/
 setup-build
 # Build directory (tmp/, and downloads/ + sstate-cache/ unless moved out)
 build/
+# from claude 
+exports/

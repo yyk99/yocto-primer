@@ -422,3 +422,72 @@ The sysroot is a copy: delete `build/xc/` after a `TCLIBC` or gcc change and
 source the script again. Only the C libraries in the image are available; for
 a library such as zlib, `bitbake zlib` first and add its component from
 `build/tmp/sysroots-components/armv4/` to the sysroot.
+
+## Remote debugging with gdbserver
+
+The image has no debugger, and this keeps it that way: the host's
+`gdb-multiarch` talks to a `gdbserver` that is copied to the board's `/tmp`
+(lost at reboot). Build it once, from `redboot/`:
+
+```
+source poky/oe-init-build-env build
+bitbake gdb
+cd ..
+```
+
+`gdbserver` is a C++ program and the image has neither `libstdc++` nor
+`libgcc_s`, so they are copied along with it. Unpack the three packages into
+`build/gdbserver/` (the ipk data member is `data.tar.zst`):
+
+```
+rm -rf build/gdbserver && mkdir build/gdbserver
+for p in gdbserver libstdc++6 libgcc1; do ar p build/tmp/deploy/ipk/armv4/${p}_*_armv4.ipk data.tar.zst | tar --zstd -C build/gdbserver -xf -; done
+```
+
+Build the program with debug info (`Debug` adds `-g`; see
+`small-tests/`), then copy everything to the board. `BOARD` is the board's
+IP address; change it to yours (`192.168.68.84` in the LVGL section below):
+
+```
+. ./xc-env.sh
+cmake -S small-tests -B small-tests/build-arm -DCMAKE_BUILD_TYPE=Debug
+cmake --build small-tests/build-arm
+BOARD=192.168.68.84
+ssh root@$BOARD mkdir -p /tmp/gdb
+scp build/gdbserver/usr/bin/gdbserver build/gdbserver/usr/lib/libstdc++.so.6 build/gdbserver/lib/libgcc_s.so.1 small-tests/build-arm/test_hello root@$BOARD:/tmp/gdb/
+```
+
+Start `gdbserver` on the board (it waits for gdb and stops at the first
+instruction; leave this running):
+
+```
+ssh root@$BOARD 'cd /tmp/gdb && LD_LIBRARY_PATH=/tmp/gdb ./gdbserver :2345 ./test_hello'
+```
+
+Then, in a second terminal on the PC, from `redboot/`. `set sysroot` lets gdb
+find musl's symbols on the host; the program itself is the unstripped copy:
+
+```
+gdb-multiarch -ex "set sysroot $PWD/build/xc/sysroot" -ex "set substitute-path /usr/src/debug/libgcc/13.5.0 $PWD/build/tmp/work-shared/gcc-13.5.0-r0/gcc-13.5.0" -ex "target remote $BOARD:2345" small-tests/build-arm/test_hello
+```
+
+The `substitute-path` line is for stepping into libgcc (for example
+`__aeabi_ddiv`, the soft-float divide, which `a / b` calls): Yocto compiles
+it with debug paths under `/usr/src/debug/libgcc/13.5.0/`, and the source is
+in the shared gcc work directory. Without it gdb prints `No such file or
+directory` for `ieee754-df.S`.
+
+At the `(gdb)` prompt, `break main`, `continue`, `next`, `print a` and
+`quit` work as usual. `LD_LIBRARY_PATH` is set only for `gdbserver`; the
+program under test needs only musl, which the image has.
+
+Notes:
+
+- The board has no FPU, so `double` code is softfloat; `info registers` shows
+  no floating-point registers.
+- Use `-DCMAKE_BUILD_TYPE=Debug` for stepping: `Release` is `-O3`, so
+  variables are optimized out and lines jump around.
+- Source is available for `test_hello` and for the part of `libgcc` linked
+  into it (`libgcc.a`, such as `__aeabi_ddiv`). The shared libraries (musl,
+  `libgcc_s`) have no debug info, so stepping into `printf` shows no source.
+- To attach to a running process instead, use `gdbserver :2345 --attach <pid>`.

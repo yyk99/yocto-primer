@@ -8,4 +8,15 @@ endif()
 
 project(test_hello C)
 
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
 add_executable(test_hello test_hello.c)
+
+add_executable(test_hello_thumb test_hello_thumb.c)
+target_compile_options(test_hello_thumb PRIVATE -march=armv4t -mthumb-interwork)
+
+# ARM main() calling a Thumb helper that makes no libc calls
+add_executable(test_hello_option2_thumb test_hello_option2_thumb.c)
+target_compile_options(test_hello_option2_thumb PRIVATE -march=armv4t -mthumb-interwork)
