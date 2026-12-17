@@ -91,6 +91,18 @@ Open items
      ATAGS, not one contiguous 32 MB.
    - Confirm the EP93xx remap/boot-alias detail in the user guide on the DVD.
 
+6. Performance benchmarks (needed before enabling Thumb, to compare ARM
+   against Thumb: ARM_INSTRUCTION_SET = "thumb" in the distro conf).
+   - There is no benchmark app yet: write one (a recipe in meta-ep930x) that
+     runs fixed workloads and prints timings, e.g. integer loops, memcpy,
+     a compression/hash pass over a fixed buffer, and a text/regex pass.
+   - Run it on the real board: QEMU does not model the ARM920T pipeline or
+     the flash/bus wait states, so its timings are only a sanity check.
+   - Record the ARM-mode baseline (this build) before changing anything,
+     together with the sizes: rootfs, busybox, dropbear, musl, LVGL apps
+     (rebuild ep930x-lvgl-image first; its artifacts are no longer in
+     the deploy dir). Then repeat with Thumb and compare.
+
 Optional: root filesystem in flash
 ----------------------------------
 Only needed to boot without the SD card. Free area: 0x60340000-0x60A40000
