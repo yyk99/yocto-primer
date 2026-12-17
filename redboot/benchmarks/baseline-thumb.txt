@@ -1,0 +1,28 @@
+date:      2026-12-17
+git:       66c2d7a (meta-ep930x modified)
+ARM_INSTRUCTION_SET: ARM_INSTRUCTION_SET = "thumb"
+
+== kernel (zImage + appended DTB)
+2562692 build/tmp/deploy/images/ep930x/zImage-ep9301-olimex.dtb.bin
+
+== ep930x-image
+tar.gz bytes:    3858141
+rootfs bytes:    6983961
+binary                                         file      .text
+bin/busybox.nosuid                           533800     437984
+usr/sbin/dropbear                            231564     175912
+lib/ld-musl-arm.so.1                         743064     478888
+
+== ep930x-lvgl-image
+tar.gz bytes:    1212972
+rootfs bytes:    2389952
+binary                                         file      .text
+lib/ld-musl-arm.so.1                         743064     478888
+usr/lib/liblvgl.so.9.0.0                     472436     319600
+usr/lib/liblvgl_examples.so.9.0.0            661560      45624
+usr/lib/liblvgl_demos.so.9.0.0               337180        368
+usr/lib/libvncserver.so.0.9.14               132724      91656
+usr/lib/liblvgl_thorvg.so.9.0.0                5240        264
+usr/bin/lvgl-clock                             9380       1880
+usr/bin/lvgl-vnc                               9376       1968
+usr/bin/lvgl-15-puzzle                         9380       2776
