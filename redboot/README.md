@@ -299,6 +299,24 @@ machine: a bare `runqemu` looks for the default `MACHINE=ep930x`, which has no
 runqemu ep930x-qemu nographic slirp
 ```
 
+## Benchmark apps (ARM vs Thumb)
+
+`ep930x-benchmark-arm` and `ep930x-benchmark-thumb` build the same C file
+(`meta-ep930x/recipes-benchmark/ep930x-benchmark/files/benchmark.c`, an
+integer workload over a 16 KB array) as ARM and as Thumb code, whatever the
+distro's `ARM_INSTRUCTION_SET` is. Both are in `ep930x-image`, installed as
+`/usr/bin/benchmark-arm` and `/usr/bin/benchmark-thumb`. Run them one after
+the other on the board; the optional argument is the iteration count
+(default 200000, several minutes on the ARM920T):
+
+```
+benchmark-arm 20000
+benchmark-thumb 20000
+```
+
+"Final state" must be identical in both; the throughput is the result. Build
+only the apps with `bitbake ep930x-benchmark-arm ep930x-benchmark-thumb`.
+
 ## LVGL over VNC (separate tar.gz file system)
 
 The EP9301/EP9302 has no video output, so the demo renders with LVGL into

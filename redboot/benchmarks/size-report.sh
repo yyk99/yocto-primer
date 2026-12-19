@@ -9,7 +9,7 @@ BINS="bin/busybox.nosuid usr/sbin/dropbear lib/ld-musl-arm.so.1
 usr/lib/liblvgl.so.9.0.0 usr/lib/liblvgl_examples.so.9.0.0
 usr/lib/liblvgl_demos.so.9.0.0 usr/lib/libvncserver.so.0.9.14
 usr/lib/liblvgl_thorvg.so.9.0.0 usr/bin/lvgl-clock usr/bin/lvgl-vnc
-usr/bin/lvgl-15-puzzle"
+usr/bin/lvgl-15-puzzle usr/bin/benchmark-arm usr/bin/benchmark-thumb"
 
 echo "date:      $(date -u +%F)"
 echo "git:       $(git rev-parse --short HEAD) $(git diff --quiet -- meta-ep930x || echo '(meta-ep930x modified)')"

@@ -6,4 +6,4 @@ inherit core-image
 # password over ssh (development only)
 IMAGE_FEATURES += "ssh-server-dropbear"
 
-IMAGE_INSTALL = "packagegroup-core-boot ep930x-ntpd"
+IMAGE_INSTALL = "packagegroup-core-boot ep930x-ntpd ep930x-benchmark-arm ep930x-benchmark-thumb"

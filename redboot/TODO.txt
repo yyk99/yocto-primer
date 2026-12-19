@@ -93,9 +93,9 @@ Open items
 
 6. Performance benchmarks (needed before enabling Thumb, to compare ARM
    against Thumb: ARM_INSTRUCTION_SET = "thumb" in the distro conf).
-   - There is no benchmark app yet: write one (a recipe in meta-ep930x) that
-     runs fixed workloads and prints timings, e.g. integer loops, memcpy,
-     a compression/hash pass over a fixed buffer, and a text/regex pass.
+   - Benchmark apps exist (ep930x-benchmark-arm / -thumb, README "Benchmark
+     apps"), but only with an integer workload. Still to add: memcpy, a
+     compression/hash pass over a fixed buffer, and a text/regex pass.
    - Run it on the real board: QEMU does not model the ARM920T pipeline or
      the flash/bus wait states, so its timings are only a sanity check.
    - Record the ARM-mode baseline (this build) before changing anything,
