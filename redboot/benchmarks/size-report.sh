@@ -1,10 +1,12 @@
 #!/bin/bash
-# Size report for the ep930x images in build/tmp/deploy/images/ep930x.
+# Size report for the ep930x images in build/tmp/deploy/images/$MACHINE
+# (MACHINE=ep930x by default; ep930x-qemu shares the userland).
 # Run from redboot/:  benchmarks/size-report.sh > benchmarks/baseline-<name>.txt
 # Prints the image sizes and, for the binaries listed below, the file size
 # and the .text size (bytes). Needs `size` from binutils (host).
 set -eu
-DEPLOY=${DEPLOY:-build/tmp/deploy/images/ep930x}
+MACHINE=${MACHINE:-ep930x}
+DEPLOY=${DEPLOY:-build/tmp/deploy/images/$MACHINE}
 BINS="bin/busybox.nosuid usr/sbin/dropbear lib/ld-musl-arm.so.1
 usr/lib/liblvgl.so.9.0.0 usr/lib/liblvgl_examples.so.9.0.0
 usr/lib/liblvgl_demos.so.9.0.0 usr/lib/libvncserver.so.0.9.14
@@ -16,10 +18,10 @@ echo "git:       $(git rev-parse --short HEAD) $(git diff --quiet -- meta-ep930x
 echo "ARM_INSTRUCTION_SET: $(grep -h '^ARM_INSTRUCTION_SET' meta-ep930x/conf/distro/ep930x.conf || echo 'not set (ARM)')"
 echo
 echo "== kernel (zImage + appended DTB)"
-stat -L -c '%s %n' "$DEPLOY/zImage-ep9301-olimex.dtb.bin"
+stat -L -c '%s %n' "$DEPLOY/zImage-ep9301-olimex.dtb.bin" 2>/dev/null || stat -L -c '%s %n' "$DEPLOY/zImage"
 
 for img in ep930x-image ep930x-lvgl-image; do
-  tgz="$DEPLOY/$img-ep930x.rootfs.tar.gz"
+  tgz="$DEPLOY/$img-$MACHINE.rootfs.tar.gz"
   [ -e "$tgz" ] || { echo; echo "== $img: no $tgz"; continue; }
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
   tar -xzf "$tgz" -C "$tmp"

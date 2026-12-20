@@ -1,0 +1,48 @@
+QEMU benchmark results (MACHINE=ep930x-qemu, versatilepb, ARM926EJ-S)
+date:  2026-12-20
+build: Thumb distro with ARMv4T fix (ARMPKGSFX_THUMB:forcevariable = "t");
+       sizes in baseline-thumb-armv4t.txt
+Run:   for i in 2000 20000 200000; do benchmark-arm $i; benchmark-thumb $i; done
+Notes: QEMU does not model the ARM920T pipeline, caches or bus; the ratio is
+       mostly an instruction-count ratio. Real numbers need the board.
+       "Final state" is the same in ARM and Thumb (and on an x86 host build
+       for 2000 iterations: 0xAA641884).
+
+Summary (ARM is faster by 1.75-1.77x)
+  iterations  benchmark-arm            benchmark-thumb
+  2000        0.0847 s  96.74 M ops/s  0.1500 s  54.63 M ops/s
+  20000       0.8450 s  96.94 M ops/s  1.4938 s  54.84 M ops/s
+  200000      8.4922 s  96.46 M ops/s  14.8751 s 55.07 M ops/s
+
+Raw log (build/results.log)
+root@ep930x-qemu:~# for i in 2000 20000 200000 ; do echo '====' ; benchmark-arm $i ; echo '---' ; benchmark-thumb $i ; done
+====
+Iterations  : 2000 x 4096
+Final state : 0xAA641884
+Elapsed time: 0.0847 s
+Throughput  : 96.74 M ops/sec
+---
+Iterations  : 2000 x 4096
+Final state : 0xAA641884
+Elapsed time: 0.1500 s
+Throughput  : 54.63 M ops/sec
+====
+Iterations  : 20000 x 4096
+Final state : 0x886967FB
+Elapsed time: 0.8450 s
+Throughput  : 96.94 M ops/sec
+---
+Iterations  : 20000 x 4096
+Final state : 0x886967FB
+Elapsed time: 1.4938 s
+Throughput  : 54.84 M ops/sec
+====
+Iterations  : 200000 x 4096
+Final state : 0xC3641C15
+Elapsed time: 8.4922 s
+Throughput  : 96.46 M ops/sec
+---
+Iterations  : 200000 x 4096
+Final state : 0xC3641C15
+Elapsed time: 14.8751 s
+Throughput  : 55.07 M ops/sec

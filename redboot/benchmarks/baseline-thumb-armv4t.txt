@@ -1,0 +1,18 @@
+date:      2026-12-20
+git:       daf8fef (meta-ep930x modified)
+ARM_INSTRUCTION_SET: ARM_INSTRUCTION_SET = "thumb"
+
+== kernel (zImage + appended DTB)
+2279368 build/tmp/deploy/images/ep930x-qemu/zImage
+
+== ep930x-image
+tar.gz bytes:    3862314
+rootfs bytes:    7006831
+binary                                         file      .text
+bin/busybox.nosuid                           533800     437992
+usr/sbin/dropbear                            231564     175912
+lib/ld-musl-arm.so.1                         747160     485264
+usr/bin/benchmark-arm                          9380       4024
+usr/bin/benchmark-thumb                        9380       4048
+
+== ep930x-lvgl-image: no build/tmp/deploy/images/ep930x-qemu/ep930x-lvgl-image-ep930x-qemu.rootfs.tar.gz
